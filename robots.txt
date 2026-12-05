@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://내사이트.vercel.app/sitemap.xml
