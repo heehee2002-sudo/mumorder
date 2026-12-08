@@ -864,6 +864,7 @@
       display: flex;
       gap: 24px;
       will-change: transform;
+      backface-visibility: hidden;
     }
 
     .case-card {
@@ -875,6 +876,8 @@
       border: 1px solid var(--border-light);
       box-shadow: 0 14px 34px rgba(10, 17, 40, 0.08);
       aspect-ratio: 1 / 1;
+      backface-visibility: hidden;
+      transform: translateZ(0);
       transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
     }
 
@@ -2948,7 +2951,7 @@
   <div class="case-lightbox" id="caseLightbox" role="dialog" aria-modal="true" aria-label="설치사례 사진 확대 보기" aria-hidden="true">
     <div class="case-lightbox-inner">
       <div class="case-lightbox-bar">
-        <span id="caseLightboxTitle">안녕하세요</span>
+        <span id="caseLightboxTitle">설치사례 01</span>
         <div class="case-lightbox-actions">
           <button type="button" class="case-lb-btn" id="caseLbPrev" aria-label="이전 사진">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3691,27 +3694,27 @@
       if (casesViewport && casesTrack && installationCases.length > 0) {
         const total = installationCases.length;
         const GAP = 24;
-        const AUTO_INTERVAL_MS = 3200;
-        const STEP_DURATION_MS = 560;
+        const AUTO_INTERVAL_MS = 2500;
+        const STEP_DURATION_MS = 850;
+        const STEP_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
         const prefersReducedCases = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         let visibleCount = 3;
         let cardWidth = 340;
         let stepWidth = cardWidth + GAP;
-        let setWidth = total * stepWidth;
-        let offset = 0;
+        let currentSlot = total; // middle copy start (indices 0 .. total*3-1)
 
         let isHovered = false;
         let isUserPaused = prefersReducedCases;
         let isDragging = false;
+        let isAnimating = false;
         let dragStartX = 0;
         let dragStartOffset = 0;
         let dragLastDx = 0;
         let dragMoved = false;
 
-        let tween = null;
-        let autoElapsed = 0;
-        let lastFrameTime = performance.now();
+        let autoTimer = null;
+        let transitionFallbackTimer = null;
         let activeDotIdx = 0;
 
         function attachImageFallback(img, fallbacks) {
@@ -3734,7 +3737,8 @@
           const img = document.createElement('img');
           img.src = item.src;
           img.alt = item.alt;
-          img.loading = 'lazy';
+          img.loading = 'eager';
+          img.decoding = 'async';
           img.draggable = false;
           attachImageFallback(img, item.fallbacks || []);
 
@@ -3791,28 +3795,121 @@
           return dot;
         });
 
-        function wrapOffset(val) {
-          if (setWidth <= 0) return val;
-          let v = val;
-          while (v < setWidth) v += setWidth;
-          while (v >= setWidth * 2) v -= setWidth;
-          return v;
-        }
-
-        function updateIndicators() {
-          if (stepWidth <= 0 || setWidth <= 0) return;
-          const rel = ((offset - setWidth) % setWidth + setWidth) % setWidth;
-          const idx = Math.round(rel / stepWidth) % total;
-          if (idx !== activeDotIdx) {
-            activeDotIdx = idx;
-            dotBtns.forEach((d, i) => d.classList.toggle('active', i === idx));
-            casesCounter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        function clearAutoTimer() {
+          if (autoTimer) {
+            clearTimeout(autoTimer);
+            autoTimer = null;
           }
         }
 
-        function renderTrack() {
-          casesTrack.style.transform = 'translate3d(' + (-offset).toFixed(2) + 'px, 0, 0)';
-          updateIndicators();
+        function scheduleAuto() {
+          clearAutoTimer();
+          if (
+            isHovered ||
+            isDragging ||
+            isUserPaused ||
+            isAnimating ||
+            document.hidden ||
+            (caseLightbox && caseLightbox.classList.contains('open'))
+          ) {
+            return;
+          }
+          autoTimer = setTimeout(() => {
+            autoTimer = null;
+            stepBy(1);
+          }, AUTO_INTERVAL_MS);
+        }
+
+        function updateIndicators(slot) {
+          const idx = ((slot % total) + total) % total;
+          activeDotIdx = idx;
+          dotBtns.forEach((d, i) => d.classList.toggle('active', i === idx));
+          casesCounter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        }
+
+        function applyTransform(px, durationMs) {
+          if (durationMs > 0 && !prefersReducedCases) {
+            casesTrack.style.transition = 'transform ' + durationMs + 'ms ' + STEP_EASING;
+          } else {
+            casesTrack.style.transition = 'none';
+          }
+          casesTrack.style.transform = 'translate3d(' + (-px).toFixed(2) + 'px, 0, 0)';
+        }
+
+        function rebaseSlotIfNeeded() {
+          const normalized = total + (((currentSlot % total) + total) % total);
+          if (normalized !== currentSlot) {
+            currentSlot = normalized;
+            applyTransform(currentSlot * stepWidth, 0);
+            void casesTrack.offsetWidth;
+          }
+        }
+
+        function finishTransition() {
+          if (!isAnimating) return;
+          isAnimating = false;
+          if (transitionFallbackTimer) {
+            clearTimeout(transitionFallbackTimer);
+            transitionFallbackTimer = null;
+          }
+          rebaseSlotIfNeeded();
+          scheduleAuto();
+        }
+
+        casesTrack.addEventListener('transitionend', (e) => {
+          if (e.target === casesTrack && e.propertyName === 'transform') {
+            finishTransition();
+          }
+        });
+
+        function slideToSlot(targetSlot, durationMs) {
+          clearAutoTimer();
+          if (transitionFallbackTimer) {
+            clearTimeout(transitionFallbackTimer);
+            transitionFallbackTimer = null;
+          }
+
+          // Ensure enough clone headroom before animating
+          if (targetSlot < 2 || targetSlot > total * 3 - 5) {
+            const delta = targetSlot - currentSlot;
+            rebaseSlotIfNeeded();
+            targetSlot = currentSlot + delta;
+          }
+
+          const dur = prefersReducedCases ? 0 : (durationMs || STEP_DURATION_MS);
+          currentSlot = targetSlot;
+          updateIndicators(currentSlot);
+
+          if (dur === 0) {
+            isAnimating = false;
+            applyTransform(currentSlot * stepWidth, 0);
+            rebaseSlotIfNeeded();
+            scheduleAuto();
+            return;
+          }
+
+          isAnimating = true;
+          applyTransform(currentSlot * stepWidth, dur);
+          transitionFallbackTimer = setTimeout(finishTransition, dur + 80);
+        }
+
+        function stepBy(direction) {
+          slideToSlot(currentSlot + direction, STEP_DURATION_MS);
+        }
+
+        function jumpToCase(idx) {
+          rebaseSlotIfNeeded();
+          const candidates = [idx, total + idx, total * 2 + idx];
+          let best = total + idx;
+          let bestDist = Infinity;
+          candidates.forEach((c) => {
+            const dist = Math.abs(c - currentSlot);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = c;
+            }
+          });
+          slideToSlot(best, STEP_DURATION_MS);
         }
 
         function measureLayout(keepIndex) {
@@ -3840,46 +3937,15 @@
           });
 
           stepWidth = cardWidth + GAP;
-          setWidth = total * stepWidth;
-          tween = null;
-          autoElapsed = 0;
-          offset = setWidth + prevIdx * stepWidth;
-          renderTrack();
-        }
-
-        function startTween(targetOffset, durationMs) {
-          autoElapsed = 0;
-          tween = {
-            startOffset: offset,
-            targetOffset: targetOffset,
-            startTime: performance.now(),
-            duration: durationMs || STEP_DURATION_MS
-          };
-        }
-
-        function stepBy(direction) {
-          let base = tween ? wrapOffset(tween.targetOffset) : offset;
-          if (base - offset > setWidth / 2) base -= setWidth;
-          if (offset - base > setWidth / 2) base += setWidth;
-          const snapped = Math.round(base / stepWidth) * stepWidth;
-          const target = snapped + direction * stepWidth;
-          startTween(target, STEP_DURATION_MS);
-        }
-
-        function jumpToCase(idx) {
-          const desired = setWidth + idx * stepWidth;
-          // Choose shortest path across the infinite loop
-          const candidates = [desired - setWidth, desired, desired + setWidth];
-          let best = desired;
-          let bestDist = Infinity;
-          candidates.forEach((c) => {
-            const dist = Math.abs(c - offset);
-            if (dist < bestDist) {
-              bestDist = dist;
-              best = c;
-            }
-          });
-          startTween(best, 520);
+          isAnimating = false;
+          if (transitionFallbackTimer) {
+            clearTimeout(transitionFallbackTimer);
+            transitionFallbackTimer = null;
+          }
+          currentSlot = total + prevIdx;
+          applyTransform(currentSlot * stepWidth, 0);
+          updateIndicators(currentSlot);
+          scheduleAuto();
         }
 
         function updatePlayUI() {
@@ -3895,13 +3961,32 @@
         casesPlayToggle.addEventListener('click', () => {
           isUserPaused = !isUserPaused;
           updatePlayUI();
+          if (isUserPaused) clearAutoTimer();
+          else scheduleAuto();
         });
 
         const sliderShell = document.getElementById('casesSliderShell');
-        sliderShell.addEventListener('mouseenter', () => { isHovered = true; });
-        sliderShell.addEventListener('mouseleave', () => { isHovered = false; });
-        sliderShell.addEventListener('focusin', () => { isHovered = true; });
-        sliderShell.addEventListener('focusout', () => { isHovered = false; });
+        sliderShell.addEventListener('mouseenter', () => {
+          isHovered = true;
+          clearAutoTimer();
+        });
+        sliderShell.addEventListener('mouseleave', () => {
+          isHovered = false;
+          scheduleAuto();
+        });
+        sliderShell.addEventListener('focusin', () => {
+          isHovered = true;
+          clearAutoTimer();
+        });
+        sliderShell.addEventListener('focusout', () => {
+          isHovered = false;
+          scheduleAuto();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) clearAutoTimer();
+          else scheduleAuto();
+        });
 
         // Pointer drag / swipe support
         casesViewport.addEventListener('pointerdown', (e) => {
@@ -3910,7 +3995,8 @@
           dragMoved = false;
           dragLastDx = 0;
           dragStartX = e.clientX;
-          dragStartOffset = offset;
+          rebaseSlotIfNeeded();
+          dragStartOffset = currentSlot * stepWidth;
         });
 
         casesViewport.addEventListener('pointermove', (e) => {
@@ -3919,16 +4005,19 @@
           dragLastDx = dx;
           if (!dragMoved && Math.abs(dx) > 6) {
             dragMoved = true;
-            tween = null;
-            autoElapsed = 0;
+            isAnimating = false;
+            clearAutoTimer();
+            if (transitionFallbackTimer) {
+              clearTimeout(transitionFallbackTimer);
+              transitionFallbackTimer = null;
+            }
             casesViewport.classList.add('is-dragging');
             if (casesViewport.setPointerCapture) {
               try { casesViewport.setPointerCapture(e.pointerId); } catch (_) {}
             }
           }
           if (dragMoved) {
-            offset = wrapOffset(dragStartOffset - dx);
-            renderTrack();
+            applyTransform(dragStartOffset - dx, 0);
           }
         });
 
@@ -3941,17 +4030,13 @@
           }
           if (dragMoved) {
             const threshold = cardWidth * 0.16;
-            const baseSnap = Math.round(dragStartOffset / stepWidth) * stepWidth;
-            let target = Math.round(offset / stepWidth) * stepWidth;
+            let targetSlot = currentSlot;
             if (dragLastDx < -threshold) {
-              target = baseSnap + stepWidth;
+              targetSlot = currentSlot + 1;
             } else if (dragLastDx > threshold) {
-              target = baseSnap - stepWidth;
+              targetSlot = currentSlot - 1;
             }
-            // Keep target nearest to current wrapped offset
-            if (target - offset > setWidth / 2) target -= setWidth;
-            if (offset - target > setWidth / 2) target += setWidth;
-            startTween(target, 380);
+            slideToSlot(targetSlot, 550);
             setTimeout(() => { dragMoved = false; }, 60);
           }
         };
@@ -3984,6 +4069,7 @@
         }
 
         function openCaseLightbox(idx) {
+          clearAutoTimer();
           renderLightboxImage(idx);
           caseLightbox.classList.add('open');
           caseLightbox.setAttribute('aria-hidden', 'false');
@@ -3992,6 +4078,7 @@
         function closeCaseLightbox() {
           caseLightbox.classList.remove('open');
           caseLightbox.setAttribute('aria-hidden', 'true');
+          scheduleAuto();
         }
 
         caseLbPrev.addEventListener('click', () => renderLightboxImage(lightboxIdx - 1));
@@ -4007,45 +4094,14 @@
           else if (e.key === 'ArrowRight') renderLightboxImage(lightboxIdx + 1);
         });
 
-        function tickCases(now) {
-          const dtMs = Math.min(100, Math.max(0, now - lastFrameTime));
-          lastFrameTime = now;
-
-          if (tween) {
-            const elapsed = now - tween.startTime;
-            const progress = Math.min(1, elapsed / tween.duration);
-            const eased = progress < 0.5
-              ? 4 * progress * progress * progress
-              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-            const raw = tween.startOffset + (tween.targetOffset - tween.startOffset) * eased;
-            offset = wrapOffset(raw);
-            if (progress >= 1) {
-              offset = wrapOffset(tween.targetOffset);
-              tween = null;
-              autoElapsed = 0;
-            }
-            renderTrack();
-          } else if (!isDragging && !isHovered && !isUserPaused && !caseLightbox.classList.contains('open')) {
-            autoElapsed += dtMs;
-            if (autoElapsed >= AUTO_INTERVAL_MS) {
-              autoElapsed = 0;
-              stepBy(1);
-            }
-          }
-
-          requestAnimationFrame(tickCases);
-        }
-
         let resizeTimer = null;
         window.addEventListener('resize', () => {
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => measureLayout(true), 120);
         });
 
-        casesCounter.textContent = '01 / ' + String(total).padStart(2, '0');
         updatePlayUI();
         measureLayout(false);
-        requestAnimationFrame(tickCases);
       }
     })();
   </script>
