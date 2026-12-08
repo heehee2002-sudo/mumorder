@@ -3691,7 +3691,8 @@
       if (casesViewport && casesTrack && installationCases.length > 0) {
         const total = installationCases.length;
         const GAP = 24;
-        const FLOW_PX_PER_SEC = 40;
+        const AUTO_INTERVAL_MS = 3200;
+        const STEP_DURATION_MS = 560;
         const prefersReducedCases = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         let visibleCount = 3;
@@ -3705,9 +3706,11 @@
         let isDragging = false;
         let dragStartX = 0;
         let dragStartOffset = 0;
+        let dragLastDx = 0;
         let dragMoved = false;
 
         let tween = null;
+        let autoElapsed = 0;
         let lastFrameTime = performance.now();
         let activeDotIdx = 0;
 
@@ -3839,16 +3842,18 @@
           stepWidth = cardWidth + GAP;
           setWidth = total * stepWidth;
           tween = null;
+          autoElapsed = 0;
           offset = setWidth + prevIdx * stepWidth;
           renderTrack();
         }
 
         function startTween(targetOffset, durationMs) {
+          autoElapsed = 0;
           tween = {
             startOffset: offset,
             targetOffset: targetOffset,
             startTime: performance.now(),
-            duration: durationMs || 460
+            duration: durationMs || STEP_DURATION_MS
           };
         }
 
@@ -3858,7 +3863,7 @@
           if (offset - base > setWidth / 2) base += setWidth;
           const snapped = Math.round(base / stepWidth) * stepWidth;
           const target = snapped + direction * stepWidth;
-          startTween(target, 460);
+          startTween(target, STEP_DURATION_MS);
         }
 
         function jumpToCase(idx) {
@@ -3903,6 +3908,7 @@
           if (e.button !== 0 && e.pointerType === 'mouse') return;
           isDragging = true;
           dragMoved = false;
+          dragLastDx = 0;
           dragStartX = e.clientX;
           dragStartOffset = offset;
         });
@@ -3910,9 +3916,11 @@
         casesViewport.addEventListener('pointermove', (e) => {
           if (!isDragging) return;
           const dx = e.clientX - dragStartX;
+          dragLastDx = dx;
           if (!dragMoved && Math.abs(dx) > 6) {
             dragMoved = true;
             tween = null;
+            autoElapsed = 0;
             casesViewport.classList.add('is-dragging');
             if (casesViewport.setPointerCapture) {
               try { casesViewport.setPointerCapture(e.pointerId); } catch (_) {}
@@ -3932,8 +3940,18 @@
             try { casesViewport.releasePointerCapture(e.pointerId); } catch (_) {}
           }
           if (dragMoved) {
-            const snapped = Math.round(offset / stepWidth) * stepWidth;
-            startTween(snapped, 320);
+            const threshold = cardWidth * 0.16;
+            const baseSnap = Math.round(dragStartOffset / stepWidth) * stepWidth;
+            let target = Math.round(offset / stepWidth) * stepWidth;
+            if (dragLastDx < -threshold) {
+              target = baseSnap + stepWidth;
+            } else if (dragLastDx > threshold) {
+              target = baseSnap - stepWidth;
+            }
+            // Keep target nearest to current wrapped offset
+            if (target - offset > setWidth / 2) target -= setWidth;
+            if (offset - target > setWidth / 2) target += setWidth;
+            startTween(target, 380);
             setTimeout(() => { dragMoved = false; }, 60);
           }
         };
@@ -3990,23 +4008,29 @@
         });
 
         function tickCases(now) {
-          const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+          const dtMs = Math.min(100, Math.max(0, now - lastFrameTime));
           lastFrameTime = now;
 
           if (tween) {
             const elapsed = now - tween.startTime;
             const progress = Math.min(1, elapsed / tween.duration);
-            const eased = 1 - Math.pow(1 - progress, 3);
+            const eased = progress < 0.5
+              ? 4 * progress * progress * progress
+              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
             const raw = tween.startOffset + (tween.targetOffset - tween.startOffset) * eased;
             offset = wrapOffset(raw);
             if (progress >= 1) {
               offset = wrapOffset(tween.targetOffset);
               tween = null;
+              autoElapsed = 0;
             }
             renderTrack();
           } else if (!isDragging && !isHovered && !isUserPaused && !caseLightbox.classList.contains('open')) {
-            offset = wrapOffset(offset + FLOW_PX_PER_SEC * dt);
-            renderTrack();
+            autoElapsed += dtMs;
+            if (autoElapsed >= AUTO_INTERVAL_MS) {
+              autoElapsed = 0;
+              stepBy(1);
+            }
           }
 
           requestAnimationFrame(tickCases);
