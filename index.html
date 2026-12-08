@@ -2861,18 +2861,6 @@
             </div>
 
             <div class="sim-field">
-              <div class="sim-row-inline">
-                <label style="margin:0;"><span>홀로그램 빛 컬러</span></label>
-                <div class="sim-swatches" role="radiogroup" aria-label="홀로그램 컬러 선택">
-                  <button type="button" class="sim-swatch active" data-sim-color="cyan" style="background:linear-gradient(135deg,#5CEBFF,#1065FF);" aria-label="시안 블루" title="시안 블루"></button>
-                  <button type="button" class="sim-swatch" data-sim-color="royal" style="background:linear-gradient(135deg,#7AB0FF,#10419B);" aria-label="로열 블루" title="로열 블루"></button>
-                  <button type="button" class="sim-swatch" data-sim-color="gold" style="background:linear-gradient(135deg,#FFE382,#EA8A00);" aria-label="웜 골드" title="웜 골드"></button>
-                  <button type="button" class="sim-swatch" data-sim-color="violet" style="background:linear-gradient(135deg,#E0A3FF,#7C3AED);" aria-label="네온 바이올렛" title="네온 바이올렛"></button>
-                </div>
-              </div>
-            </div>
-
-            <div class="sim-field">
               <label for="simScale">
                 <span>크기 조절</span>
                 <span class="sim-hint" id="simScaleVal">100%</span>
@@ -3236,8 +3224,8 @@
             label: '입간판형 3D 홀로그램 간판',
             badge: '입간판형 · 실시간 미리보기',
             img: 'images/sim-stand.jpg',
-            cx: 0.5000, cy: 0.4939, rx: 0.1364, ry: 0.2591,
-            tiltY: -0.07, scaleX: 0.91
+            cx: 0.5571, cy: 0.3750, rx: 0.1079, ry: 0.1813,
+            tiltY: -0.02, scaleX: 0.96
           }
         };
 
@@ -3633,16 +3621,6 @@
             img.src = ev.target.result;
           };
           reader.readAsDataURL(file);
-        });
-
-        // Color swatches
-        document.querySelectorAll('[data-sim-color]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const c = btn.getAttribute('data-sim-color');
-            if (!simPalettes[c]) return;
-            activeColor = c;
-            document.querySelectorAll('[data-sim-color]').forEach((b) => b.classList.toggle('active', b === btn));
-          });
         });
 
         // Size slider
