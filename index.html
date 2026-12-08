@@ -823,6 +823,359 @@
     }
 
     /* ========================================
+       Section 3.5: Installation Cases (White - Centered 3-Card Flowing Slider)
+    ======================================== */
+    .section-cases {
+      background-color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cases-header {
+      text-align: center;
+      max-width: 680px;
+      margin-inline: auto;
+      margin-bottom: clamp(36px, 4.5vw, 54px);
+    }
+
+    .cases-slider-shell {
+      position: relative;
+      max-width: 1180px;
+      margin-inline: auto;
+      padding-inline: 28px;
+    }
+
+    .cases-viewport {
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding-block: 10px 18px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      position: relative;
+    }
+
+    .cases-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .cases-track {
+      display: flex;
+      gap: 24px;
+      will-change: transform;
+    }
+
+    .case-card {
+      flex: 0 0 auto;
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--navy-deep);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 14px 34px rgba(10, 17, 40, 0.08);
+      aspect-ratio: 1 / 1;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .case-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 44px rgba(10, 17, 40, 0.14);
+      border-color: rgba(16, 65, 155, 0.28);
+    }
+
+    .case-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .case-card:hover img {
+      transform: scale(1.045);
+    }
+
+    .case-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 17, 40, 0) 58%, rgba(10, 17, 40, 0.56) 100%);
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity var(--transition);
+    }
+
+    .case-card:hover::after {
+      opacity: 0.92;
+    }
+
+    .case-badge {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 2;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(10, 17, 40, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    .case-zoom-pill {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--navy-deep);
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--transition), transform var(--transition);
+      pointer-events: none;
+    }
+
+    .case-zoom-pill svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .case-card:hover .case-zoom-pill {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cases-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-54%);
+      z-index: 5;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--navy-deep);
+      box-shadow: 0 10px 26px rgba(10, 17, 40, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+
+    .cases-nav-btn:hover {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: var(--white);
+      box-shadow: 0 12px 28px rgba(16, 65, 155, 0.3);
+      transform: translateY(-54%) scale(1.05);
+    }
+
+    .cases-nav-btn:active {
+      transform: translateY(-54%) scale(0.97);
+    }
+
+    .cases-nav-btn.prev {
+      left: 0;
+    }
+
+    .cases-nav-btn.next {
+      right: 0;
+    }
+
+    .cases-nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .cases-controls-bar {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cases-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cases-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: #CBD5E6;
+      cursor: pointer;
+      transition: width var(--transition), background var(--transition);
+    }
+
+    .cases-dot:hover {
+      background: #8DA6D4;
+    }
+
+    .cases-dot.active {
+      width: 24px;
+      background: var(--royal);
+    }
+
+    .cases-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cases-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .cases-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--cool-gray);
+      color: var(--text-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+
+    .cases-play-btn:hover {
+      border-color: var(--royal);
+      color: var(--royal);
+      background: var(--royal-soft);
+    }
+
+    .cases-play-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Installation Case Lightbox Modal */
+    .case-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1250;
+      background: rgba(6, 11, 26, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .case-lightbox.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .case-lightbox-inner {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transform: scale(0.96);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .case-lightbox.open .case-lightbox-inner {
+      transform: scale(1);
+    }
+
+    .case-lightbox-frame {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--navy-darker);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .case-lightbox-frame img {
+      width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+      display: block;
+      margin-inline: auto;
+    }
+
+    .case-lightbox-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--white);
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .case-lightbox-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .case-lb-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .case-lb-btn:hover {
+      background: var(--royal);
+      border-color: var(--royal);
+    }
+
+    .case-lb-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* ========================================
        Section 4: Strengths (Dark Navy - 3-Col Architectural Grid)
     ======================================== */
     .section-strengths {
@@ -1935,6 +2288,29 @@
       .site-footer {
         padding-bottom: 116px;
       }
+
+      .cases-slider-shell {
+        padding-inline: 0;
+      }
+
+      .cases-nav-btn {
+        width: 40px;
+        height: 40px;
+        top: 46%;
+      }
+
+      .cases-nav-btn.prev {
+        left: 8px;
+      }
+
+      .cases-nav-btn.next {
+        right: 8px;
+      }
+
+      .case-zoom-pill {
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -1950,6 +2326,7 @@
       <nav class="nav-desktop" aria-label="주요 메뉴">
         <ul class="nav-links">
           <li><a href="#products">제품소개</a></li>
+          <li><a href="#cases">설치사례</a></li>
           <li><a href="#strengths">핵심강점</a></li>
           <li><a href="#contact">간편상담</a></li>
           <li><a href="#location">오시는길</a></li>
@@ -1980,6 +2357,7 @@
   <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
     <ul class="mobile-nav-list">
       <li><a href="#products" class="mobile-nav-link">제품소개 <span class="arrow">→</span></a></li>
+      <li><a href="#cases" class="mobile-nav-link">설치사례 <span class="arrow">→</span></a></li>
       <li><a href="#strengths" class="mobile-nav-link">핵심강점 <span class="arrow">→</span></a></li>
       <li><a href="#contact" class="mobile-nav-link">간편상담 <span class="arrow">→</span></a></li>
       <li><a href="#location" class="mobile-nav-link">오시는길 <span class="arrow">→</span></a></li>
@@ -2071,8 +2449,6 @@
           <article class="product-item reveal">
             <div class="product-media">
               <img src="images/product-projecting.jpg" alt="건물 외벽 부착형 돌출형 3D 홀로그램 간판" loading="lazy" />
-             <!-- <video controls>
-<source src="images/product-projecting.mp4" type="video/mp4"></video>-->
               <span class="product-tag">외벽 부착 · 돌출형</span>
             </div>
             <div class="product-body">
@@ -2143,6 +2519,54 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.5. Installation Cases Carousel Section -->
+    <section class="section section-cases" id="cases">
+      <div class="container">
+        <div class="cases-header reveal">
+          <span class="section-eyebrow">Installation Cases</span>
+          <h2 class="section-title">매장 현장에서 확인하는<br />3D 홀로그램 간판 설치사례</h2>
+          <p class="section-desc">
+            다양한 업종과 상권에 맞춤 시공된 실제 설치 사례입니다. 좌우 버튼 클릭이나 드래그로 넘겨보실 수 있으며, 사진을 클릭하면 크게 확대해 보실 수 있습니다.
+          </p>
+        </div>
+
+        <div class="cases-slider-shell reveal" id="casesSliderShell">
+          <button type="button" class="cases-nav-btn prev" id="casesPrevBtn" aria-label="이전 설치사례 보기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+
+          <div class="cases-viewport" id="casesViewport" aria-roledescription="carousel" aria-label="3D 홀로그램 간판 설치사례 슬라이드">
+            <div class="cases-track" id="casesTrack"></div>
+          </div>
+
+          <button type="button" class="cases-nav-btn next" id="casesNextBtn" aria-label="다음 설치사례 보기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <div class="cases-controls-bar">
+            <div class="cases-dots" id="casesDots" role="tablist" aria-label="설치사례 페이지 선택"></div>
+            <div class="cases-meta">
+              <span class="cases-counter" id="casesCounter">01 / 12</span>
+              <button type="button" class="cases-play-btn" id="casesPlayToggle" aria-pressed="false" aria-label="자동 슬라이드 일시정지">
+                <svg id="casesIconPause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+                <svg id="casesIconPlay" style="display:none;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+                <span id="casesPlayLabel">일시정지</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -2520,6 +2944,36 @@
     </a>
   </div>
 
+  <!-- Installation Case Lightbox Modal -->
+  <div class="case-lightbox" id="caseLightbox" role="dialog" aria-modal="true" aria-label="설치사례 사진 확대 보기" aria-hidden="true">
+    <div class="case-lightbox-inner">
+      <div class="case-lightbox-bar">
+        <span id="caseLightboxTitle">설치사례 01</span>
+        <div class="case-lightbox-actions">
+          <button type="button" class="case-lb-btn" id="caseLbPrev" aria-label="이전 사진">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <button type="button" class="case-lb-btn" id="caseLbNext" aria-label="다음 사진">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+          <button type="button" class="case-lb-btn" id="caseLbClose" aria-label="닫기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="case-lightbox-frame">
+        <img id="caseLightboxImg" src="" alt="설치사례 확대 이미지" />
+      </div>
+    </div>
+  </div>
+
   <!-- KakaoTalk Consultation Guide Modal -->
   <div class="modal-backdrop" id="kakaoModal" role="dialog" aria-modal="true" aria-labelledby="kakaoModalTitle" aria-hidden="true">
     <div class="modal-card">
@@ -2585,7 +3039,7 @@
 
       /* 3. Active Section Highlight in Nav */
       const navLinks = document.querySelectorAll('.nav-links a');
-      const trackedIds = ['products', 'strengths', 'contact', 'location'];
+      const trackedIds = ['products', 'cases', 'strengths', 'contact', 'location'];
       const updateActiveNav = () => {
         const scrollPos = window.scrollY + 140;
         let current = '';
@@ -3209,6 +3663,365 @@
         });
 
         requestAnimationFrame(drawHologramFrame);
+      }
+
+      /* 10. Installation Cases Flowing + Interactive Infinite Carousel */
+      const casesViewport = document.getElementById('casesViewport');
+      const casesTrack = document.getElementById('casesTrack');
+      const casesPrevBtn = document.getElementById('casesPrevBtn');
+      const casesNextBtn = document.getElementById('casesNextBtn');
+      const casesDotsWrap = document.getElementById('casesDots');
+      const casesCounter = document.getElementById('casesCounter');
+      const casesPlayToggle = document.getElementById('casesPlayToggle');
+      const casesIconPause = document.getElementById('casesIconPause');
+      const casesIconPlay = document.getElementById('casesIconPlay');
+      const casesPlayLabel = document.getElementById('casesPlayLabel');
+
+      // 설치사례 이미지 목록 (사진을 추가/교체하거나 images 폴더로 옮길 경우 여기 경로만 수정하세요)
+      const installationCases = Array.from({ length: 12 }, (_, idx) => {
+        const num = idx + 1;
+        return {
+          src: 'Installation/' + num + '.jpg',
+          fallbacks: ['images/Installation/' + num + '.jpg', 'Installation/' + num + '.png'],
+          label: 'CASE ' + String(num).padStart(2, '0'),
+          alt: '3D 홀로그램 간판 설치사례 ' + num
+        };
+      });
+
+      if (casesViewport && casesTrack && installationCases.length > 0) {
+        const total = installationCases.length;
+        const GAP = 24;
+        const FLOW_PX_PER_SEC = 40;
+        const prefersReducedCases = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let visibleCount = 3;
+        let cardWidth = 340;
+        let stepWidth = cardWidth + GAP;
+        let setWidth = total * stepWidth;
+        let offset = 0;
+
+        let isHovered = false;
+        let isUserPaused = prefersReducedCases;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartOffset = 0;
+        let dragMoved = false;
+
+        let tween = null;
+        let lastFrameTime = performance.now();
+        let activeDotIdx = 0;
+
+        function attachImageFallback(img, fallbacks) {
+          let fbIdx = 0;
+          img.addEventListener('error', () => {
+            if (fbIdx < fallbacks.length) {
+              img.src = fallbacks[fbIdx++];
+            }
+          });
+        }
+
+        function createCaseCard(item, index) {
+          const card = document.createElement('article');
+          card.className = 'case-card';
+          card.setAttribute('data-case-index', String(index));
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', item.alt + ' 크게 보기');
+
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.alt;
+          img.loading = 'lazy';
+          img.draggable = false;
+          attachImageFallback(img, item.fallbacks || []);
+
+          const badge = document.createElement('span');
+          badge.className = 'case-badge';
+          badge.textContent = item.label;
+
+          const zoomPill = document.createElement('span');
+          zoomPill.className = 'case-zoom-pill';
+          zoomPill.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<circle cx="11" cy="11" r="7" />' +
+              '<line x1="21" y1="21" x2="16.65" y2="16.65" />' +
+              '<line x1="11" y1="8" x2="11" y2="14" />' +
+              '<line x1="8" y1="11" x2="14" y2="11" />' +
+            '</svg>' +
+            '<span>크게 보기</span>';
+
+          card.appendChild(img);
+          card.appendChild(badge);
+          card.appendChild(zoomPill);
+
+          card.addEventListener('click', () => {
+            if (dragMoved) return;
+            openCaseLightbox(index);
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openCaseLightbox(index);
+            }
+          });
+          return card;
+        }
+
+        // Render 3 cloned sets for seamless infinite bidirectional looping
+        const frag = document.createDocumentFragment();
+        for (let copy = 0; copy < 3; copy++) {
+          installationCases.forEach((item, idx) => {
+            frag.appendChild(createCaseCard(item, idx));
+          });
+        }
+        casesTrack.appendChild(frag);
+        const allCards = Array.from(casesTrack.children);
+
+        // Build pagination dots
+        const dotBtns = installationCases.map((item, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'cases-dot' + (idx === 0 ? ' active' : '');
+          dot.setAttribute('aria-label', (idx + 1) + '번 설치사례로 이동');
+          dot.addEventListener('click', () => jumpToCase(idx));
+          casesDotsWrap.appendChild(dot);
+          return dot;
+        });
+
+        function wrapOffset(val) {
+          if (setWidth <= 0) return val;
+          let v = val;
+          while (v < setWidth) v += setWidth;
+          while (v >= setWidth * 2) v -= setWidth;
+          return v;
+        }
+
+        function updateIndicators() {
+          if (stepWidth <= 0 || setWidth <= 0) return;
+          const rel = ((offset - setWidth) % setWidth + setWidth) % setWidth;
+          const idx = Math.round(rel / stepWidth) % total;
+          if (idx !== activeDotIdx) {
+            activeDotIdx = idx;
+            dotBtns.forEach((d, i) => d.classList.toggle('active', i === idx));
+            casesCounter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+          }
+        }
+
+        function renderTrack() {
+          casesTrack.style.transform = 'translate3d(' + (-offset).toFixed(2) + 'px, 0, 0)';
+          updateIndicators();
+        }
+
+        function measureLayout(keepIndex) {
+          const vw = casesViewport.clientWidth;
+          if (vw <= 0) return;
+          const prevIdx = keepIndex ? activeDotIdx : 0;
+
+          if (vw <= 560) {
+            visibleCount = 1.18;
+          } else if (vw <= 920) {
+            visibleCount = 2;
+          } else {
+            visibleCount = 3;
+          }
+
+          const gapCount = Math.max(0, Math.ceil(visibleCount) - 1);
+          if (visibleCount === 1.18) {
+            cardWidth = Math.floor(vw * 0.84);
+          } else {
+            cardWidth = (vw - GAP * gapCount) / visibleCount;
+          }
+
+          allCards.forEach((c) => {
+            c.style.width = cardWidth + 'px';
+          });
+
+          stepWidth = cardWidth + GAP;
+          setWidth = total * stepWidth;
+          tween = null;
+          offset = setWidth + prevIdx * stepWidth;
+          renderTrack();
+        }
+
+        function startTween(targetOffset, durationMs) {
+          tween = {
+            startOffset: offset,
+            targetOffset: targetOffset,
+            startTime: performance.now(),
+            duration: durationMs || 460
+          };
+        }
+
+        function stepBy(direction) {
+          let base = tween ? wrapOffset(tween.targetOffset) : offset;
+          if (base - offset > setWidth / 2) base -= setWidth;
+          if (offset - base > setWidth / 2) base += setWidth;
+          const snapped = Math.round(base / stepWidth) * stepWidth;
+          const target = snapped + direction * stepWidth;
+          startTween(target, 460);
+        }
+
+        function jumpToCase(idx) {
+          const desired = setWidth + idx * stepWidth;
+          // Choose shortest path across the infinite loop
+          const candidates = [desired - setWidth, desired, desired + setWidth];
+          let best = desired;
+          let bestDist = Infinity;
+          candidates.forEach((c) => {
+            const dist = Math.abs(c - offset);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = c;
+            }
+          });
+          startTween(best, 520);
+        }
+
+        function updatePlayUI() {
+          casesPlayToggle.setAttribute('aria-pressed', String(isUserPaused));
+          casesPlayToggle.setAttribute('aria-label', isUserPaused ? '자동 슬라이드 재생' : '자동 슬라이드 일시정지');
+          casesIconPause.style.display = isUserPaused ? 'none' : 'block';
+          casesIconPlay.style.display = isUserPaused ? 'block' : 'none';
+          casesPlayLabel.textContent = isUserPaused ? '재생' : '일시정지';
+        }
+
+        casesPrevBtn.addEventListener('click', () => stepBy(-1));
+        casesNextBtn.addEventListener('click', () => stepBy(1));
+        casesPlayToggle.addEventListener('click', () => {
+          isUserPaused = !isUserPaused;
+          updatePlayUI();
+        });
+
+        const sliderShell = document.getElementById('casesSliderShell');
+        sliderShell.addEventListener('mouseenter', () => { isHovered = true; });
+        sliderShell.addEventListener('mouseleave', () => { isHovered = false; });
+        sliderShell.addEventListener('focusin', () => { isHovered = true; });
+        sliderShell.addEventListener('focusout', () => { isHovered = false; });
+
+        // Pointer drag / swipe support
+        casesViewport.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragStartOffset = offset;
+        });
+
+        casesViewport.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          if (!dragMoved && Math.abs(dx) > 6) {
+            dragMoved = true;
+            tween = null;
+            casesViewport.classList.add('is-dragging');
+            if (casesViewport.setPointerCapture) {
+              try { casesViewport.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+          }
+          if (dragMoved) {
+            offset = wrapOffset(dragStartOffset - dx);
+            renderTrack();
+          }
+        });
+
+        const endDrag = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          casesViewport.classList.remove('is-dragging');
+          if (dragMoved && e && casesViewport.releasePointerCapture) {
+            try { casesViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+          if (dragMoved) {
+            const snapped = Math.round(offset / stepWidth) * stepWidth;
+            startTween(snapped, 320);
+            setTimeout(() => { dragMoved = false; }, 60);
+          }
+        };
+
+        casesViewport.addEventListener('pointerup', endDrag);
+        casesViewport.addEventListener('pointercancel', endDrag);
+
+        // Lightbox modal for full-size photo inspection
+        const caseLightbox = document.getElementById('caseLightbox');
+        const caseLightboxImg = document.getElementById('caseLightboxImg');
+        const caseLightboxTitle = document.getElementById('caseLightboxTitle');
+        const caseLbPrev = document.getElementById('caseLbPrev');
+        const caseLbNext = document.getElementById('caseLbNext');
+        const caseLbClose = document.getElementById('caseLbClose');
+        let lightboxIdx = 0;
+
+        function renderLightboxImage(idx) {
+          lightboxIdx = (idx + total) % total;
+          const item = installationCases[lightboxIdx];
+          caseLightboxTitle.textContent = '설치사례 ' + String(lightboxIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+          caseLightboxImg.alt = item.alt;
+          let fbIdx = 0;
+          caseLightboxImg.onerror = () => {
+            const fbs = item.fallbacks || [];
+            if (fbIdx < fbs.length) {
+              caseLightboxImg.src = fbs[fbIdx++];
+            }
+          };
+          caseLightboxImg.src = item.src;
+        }
+
+        function openCaseLightbox(idx) {
+          renderLightboxImage(idx);
+          caseLightbox.classList.add('open');
+          caseLightbox.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeCaseLightbox() {
+          caseLightbox.classList.remove('open');
+          caseLightbox.setAttribute('aria-hidden', 'true');
+        }
+
+        caseLbPrev.addEventListener('click', () => renderLightboxImage(lightboxIdx - 1));
+        caseLbNext.addEventListener('click', () => renderLightboxImage(lightboxIdx + 1));
+        caseLbClose.addEventListener('click', closeCaseLightbox);
+        caseLightbox.addEventListener('click', (e) => {
+          if (e.target === caseLightbox) closeCaseLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (!caseLightbox.classList.contains('open')) return;
+          if (e.key === 'Escape') closeCaseLightbox();
+          else if (e.key === 'ArrowLeft') renderLightboxImage(lightboxIdx - 1);
+          else if (e.key === 'ArrowRight') renderLightboxImage(lightboxIdx + 1);
+        });
+
+        function tickCases(now) {
+          const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+          lastFrameTime = now;
+
+          if (tween) {
+            const elapsed = now - tween.startTime;
+            const progress = Math.min(1, elapsed / tween.duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const raw = tween.startOffset + (tween.targetOffset - tween.startOffset) * eased;
+            offset = wrapOffset(raw);
+            if (progress >= 1) {
+              offset = wrapOffset(tween.targetOffset);
+              tween = null;
+            }
+            renderTrack();
+          } else if (!isDragging && !isHovered && !isUserPaused && !caseLightbox.classList.contains('open')) {
+            offset = wrapOffset(offset + FLOW_PX_PER_SEC * dt);
+            renderTrack();
+          }
+
+          requestAnimationFrame(tickCases);
+        }
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => measureLayout(true), 120);
+        });
+
+        casesCounter.textContent = '01 / ' + String(total).padStart(2, '0');
+        updatePlayUI();
+        measureLayout(false);
+        requestAnimationFrame(tickCases);
       }
     })();
   </script>
